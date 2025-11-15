@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineView - Your Movie Destination</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Cine<span>View</span></div>
+                
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="#" class="nav-link active" data-category="now_playing">Now Playing</a>
+                    <a href="#" class="nav-link" data-category="popular">Popular</a>
+                    <a href="#" class="nav-link" data-category="top_rated">Top Rated</a>
+                    <a href="#" class="nav-link" data-category="upcoming">Upcoming</a>
+                    <a href="#" class="nav-link" id="favorites-link">Favorites</a>
+                </nav>
+                
+                <div class="header-controls">
+                    <div class="search-container">
+                        <input type="text" class="search-input" placeholder="Search movies..." aria-label="Search movies">
+                        <button class="search-btn" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
+                    </div>
+                    
+                    <button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme">
+                        <i class="fas fa-moon" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="account-menu-wrapper">
+                        <button class="theme-toggle" id="account-button" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu" aria-label="Account menu">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                        </button>
+                        <div class="account-menu" id="account-menu" role="menu" aria-labelledby="account-button">
+                            <a href="#" class="account-item" data-action="home" role="menuitem"><i class="fas fa-home" aria-hidden="true"></i><span>Home</span></a>
+                            <a href="#" class="account-item" data-action="myList" role="menuitem"><i class="fas fa-list" aria-hidden="true"></i><span>My List</span></a>
+                            <a href="#" class="account-item" data-action="alreadyWatched" role="menuitem"><i class="fas fa-check" aria-hidden="true"></i><span>Already Watched</span></a>
+                            <a href="#" class="account-item" data-action="watchLater" role="menuitem"><i class="fas fa-clock" aria-hidden="true"></i><span>Watch Later</span></a>
+                            <a href="#" class="account-item" data-action="settings" role="menuitem"><i class="fas fa-cog" aria-hidden="true"></i><span>Settings</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Filters -->
+        <section class="filters">
+            <div class="filter-group">
+                <span class="filter-label">Genre</span>
+                <select class="filter-select" id="genre-filter">
+                    <option value="">All Genres</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">Release Year</span>
+                <select class="filter-select" id="year-filter">
+                    <option value="">All Years</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">Language</span>
+                <select class="filter-select" id="language-filter">
+                    <option value="">All Languages</option>
+                </select>
+            </div>
+            
+            <button class="apply-filters">Apply Filters</button>
+        </section>
+
+        <!-- Movies Section -->
+        <section class="movies-section">
+            <h2 class="section-title" id="section-title">
+                Now Playing Movies
+                <div class="section-controls">
+                    <button class="section-control" id="prev-page"><i class="fas fa-chevron-left"></i></button>
+                    <span id="page-info">Page 1</span>
+                    <button class="section-control" id="next-page"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </h2>
+            
+            <div class="movies-grid" id="movies-grid">
+                <!-- Movie cards will be inserted here by JavaScript -->
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Movie Detail Modal -->
+    <div class="modal" id="movie-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Movie Details</h3>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Movie details will be inserted here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
