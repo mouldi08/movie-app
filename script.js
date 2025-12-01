@@ -96,6 +96,10 @@ const genreFilter = document.getElementById('genre-filter');
 const yearFilter = document.getElementById('year-filter');
 const languageFilter = document.getElementById('language-filter');
 const applyFiltersBtn = document.querySelector('.apply-filters');
+const movieDetailPage = document.getElementById('movie-detail-page');
+const movieDetailContent = document.getElementById('movie-detail-content');
+const backBtn = document.getElementById('back-btn');
+const mainContent = document.querySelector('main');
 
 // Initialize the app
 document.addEventListener('DOMContentLoaded', initApp);
@@ -247,6 +251,13 @@ async function initApp() {
     
 	// Filters
     applyFiltersBtn.addEventListener('click', applyFilters);
+
+	// Back button for movie detail page
+	if (backBtn) {
+		backBtn.addEventListener('click', () => {
+			showHomePage();
+		});
+	}
 
 		// Event delegation for dynamic movie card buttons
 		moviesGrid.addEventListener('click', (e) => {
@@ -457,6 +468,11 @@ async function getMovieTranslations(movieId) {
 	return data;
 }
 
+async function getMovieVideos(movieId) {
+	const data = await fetchFromAPI(`/movie/${movieId}/videos`);
+	return data;
+}
+
 // Display functions
 function displayMovies(movies) {
 	if (!movies || movies.length === 0) {
@@ -593,13 +609,23 @@ function createMovieCard(movie) {
 	addWrap.appendChild(watchedBtn);
 
 	// Third "+" button - Watch Later
-    const watchLaterBtn = document.createElement('button');
+	const watchLaterBtn = document.createElement('button');
     watchLaterBtn.className = 'favorite-btn add-watchlater' + (isInWatchLater ? ' active' : '');
     watchLaterBtn.setAttribute('data-id', movie.id);
     watchLaterBtn.setAttribute('aria-label', isInWatchLater ? `${movie.title} is in Watch Later` : `Add ${movie.title} to Watch Later`);
     watchLaterBtn.setAttribute('aria-pressed', String(isInWatchLater));
     watchLaterBtn.innerHTML = '<i class="fas fa-plus" aria-hidden="true"></i> <span class="sr-only">Watch Later</span>';
     addWrap.appendChild(watchLaterBtn);
+
+	// Make the card clickable (but allow buttons to work independently)
+	card.style.cursor = 'pointer';
+	card.addEventListener('click', (e) => {
+		// Don't navigate if clicking on buttons
+		if (e.target.closest('button')) {
+			return;
+		}
+		showMovieDetailPage(movie.id);
+	});
 
 	return card;
 }
@@ -729,6 +755,115 @@ async function showMovieDetails(movieId) {
 		alert(`Playing "${movie.title}" with audio: ${audioLang}, subtitles: ${subtitleLang}`);
 	});
 	info.appendChild(playBtn);
+}
+
+// Show movie detail page with description and trailer
+async function showMovieDetailPage(movieId) {
+	if (!movieDetailPage || !movieDetailContent) return;
+
+	// Show loading state
+	movieDetailContent.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+	
+	// Hide main content and show detail page
+	if (mainContent) mainContent.style.display = 'none';
+	movieDetailPage.style.display = 'block';
+	window.scrollTo(0, 0);
+
+	// Fetch movie details and videos
+	const [movie, videos] = await Promise.all([
+		getMovieDetails(movieId),
+		getMovieVideos(movieId)
+	]);
+
+	if (!movie) {
+		movieDetailContent.innerHTML = '<p class="error">Failed to load movie details. Please try again later.</p>';
+		return;
+	}
+
+	// Find trailer video (prefer YouTube official trailer or first trailer)
+	let trailerKey = null;
+	if (videos && videos.results && videos.results.length > 0) {
+		// Look for official trailer first
+		const officialTrailer = videos.results.find(v => 
+			v.type === 'Trailer' && v.official === true && v.site === 'YouTube'
+		);
+		
+		// If no official trailer, get first trailer
+		const trailer = officialTrailer || videos.results.find(v => 
+			v.type === 'Trailer' && v.site === 'YouTube'
+		);
+		
+		if (trailer) {
+			trailerKey = trailer.key;
+		}
+	}
+
+	// Build detail page content
+	const posterUrl = movie.poster_path ? `${IMG_BASE_URL}${movie.poster_path}` : PLACEHOLDER_IMG;
+	const releaseYear = movie.release_date ? new Date(movie.release_date).getFullYear() : 'TBA';
+	const rating = movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A';
+	const runtime = movie.runtime ? `${movie.runtime} min` : 'N/A';
+	const movieGenres = movie.genres ? movie.genres.map(g => g.name) : [];
+	const description = movie.overview || 'No description available.';
+
+	let contentHTML = `
+		<div class="detail-page-wrapper">
+			<div class="detail-page-header">
+				<img src="${posterUrl}" alt="${movie.title}" class="detail-page-poster" onerror="this.src='${PLACEHOLDER_IMG}'">
+				<div class="detail-page-info">
+					<h1 class="detail-page-title">${movie.title}</h1>
+					<div class="detail-page-meta">
+						<span class="detail-page-year">${releaseYear}</span>
+						<span class="detail-page-rating"><i class="fas fa-star" aria-hidden="true"></i> ${rating}</span>
+						<span class="detail-page-runtime">${runtime}</span>
+					</div>
+					<div class="detail-page-genres">
+						${movieGenres.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+					</div>
+				</div>
+			</div>
+			<div class="detail-page-description">
+				<h2>Description</h2>
+				<p>${description}</p>
+			</div>
+	`;
+
+	// Add trailer section if available
+	if (trailerKey) {
+		contentHTML += `
+			<div class="detail-page-trailer">
+				<h2>Trailer</h2>
+				<div class="trailer-container">
+					<iframe 
+						width="100%" 
+						height="500" 
+						src="https://www.youtube.com/embed/${trailerKey}" 
+						title="${movie.title} Trailer"
+						frameborder="0" 
+						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+						allowfullscreen>
+					</iframe>
+				</div>
+			</div>
+		`;
+	} else {
+		contentHTML += `
+			<div class="detail-page-trailer">
+				<h2>Trailer</h2>
+				<p class="no-trailer">Trailer not available for this movie.</p>
+			</div>
+		`;
+	}
+
+	contentHTML += '</div>';
+	movieDetailContent.innerHTML = contentHTML;
+}
+
+// Show home page (hide detail page)
+function showHomePage() {
+	if (movieDetailPage) movieDetailPage.style.display = 'none';
+	if (mainContent) mainContent.style.display = 'block';
+	window.scrollTo(0, 0);
 }
 
 // Favorites functionality
